@@ -1,0 +1,6 @@
+{
+  "name": "Gurukul Survivor",
+  "description": "Class 11 Maharashtra State Board gamified learning platform with concept-by-concept lessons, interactive diagrams, Rapid Fire MCQ quizzes, XP rewards, and a real-time global leaderboard. Made by Ayush.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

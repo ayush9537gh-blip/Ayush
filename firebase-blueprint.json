@@ -1,0 +1,349 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public student leaderboard profile with strictly zero PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "avatarId": { "type": "string", "maxLength": 32 },
+        "xp": { "type": "number" },
+        "coins": { "type": "number" },
+        "level": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "lastStudyDate": { "type": "string", "maxLength": 16 },
+        "weeklyXp": { "type": "number" },
+        "weeklyKey": { "type": "string", "maxLength": 16 },
+        "monthlyXp": { "type": "number" },
+        "monthlyKey": { "type": "string", "maxLength": 16 },
+        "subjectXp": { "type": "object" },
+        "completedConceptsCount": { "type": "number" },
+        "completedChaptersCount": { "type": "number" },
+        "badges": { "type": "array" },
+        "referralCode": { "type": "string", "maxLength": 20 },
+        "referredBy": { "type": "string", "maxLength": 24 },
+        "isFlagged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "username",
+        "avatarId",
+        "xp",
+        "coins",
+        "level",
+        "streakDays",
+        "lastStudyDate",
+        "weeklyXp",
+        "weeklyKey",
+        "monthlyXp",
+        "monthlyKey",
+        "subjectXp",
+        "completedConceptsCount",
+        "completedChaptersCount",
+        "badges",
+        "referralCode",
+        "isFlagged",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Private user account data and settings isolated from public leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "soundMuted": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "bookmarks": { "type": "array" },
+        "lastConceptId": { "type": "string", "maxLength": 128 },
+        "lastChapterId": { "type": "string", "maxLength": 128 },
+        "lastSubjectId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "theme",
+        "soundMuted",
+        "notificationsEnabled",
+        "bookmarks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Enforces unique lowercase usernames across the platform.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "ConceptProgress": {
+      "title": "ConceptProgress",
+      "description": "Tracks concept completion and prevents unlimited repeat coin farming.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "conceptId": { "type": "string", "maxLength": 128 },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "completed": { "type": "boolean" },
+        "rewardClaimed": { "type": "boolean" },
+        "bestScore": { "type": "number" },
+        "attempts": { "type": "number" },
+        "wrongQuestionIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "conceptId",
+        "chapterId",
+        "subjectId",
+        "completed",
+        "rewardClaimed",
+        "bestScore",
+        "attempts",
+        "wrongQuestionIds",
+        "updatedAt"
+      ]
+    },
+    "ChapterProgress": {
+      "title": "ChapterProgress",
+      "description": "Tracks one-time chapter completion rewards per student.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "rewardClaimed": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "chapterId", "subjectId", "rewardClaimed", "completedAt"]
+    },
+    "DailyAttempt": {
+      "title": "DailyAttempt",
+      "description": "Prevents claiming daily quiz rewards more than once per IST date.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "dateKey": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "score": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "dateKey", "score", "completedAt"]
+    },
+    "SubjectDoc": {
+      "title": "SubjectDoc",
+      "description": "Admin-managed subject entry overriding or extending built-in curriculum.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 80 },
+        "shortName": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 400 },
+        "totalChapters": { "type": "number" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "shortName", "description", "totalChapters", "published", "updatedAt"]
+    },
+    "ChapterDoc": {
+      "title": "ChapterDoc",
+      "description": "Admin-managed textbook chapter metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "number": { "type": "number" },
+        "title": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["verified", "pending"] },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "subjectId", "number", "title", "summary", "status", "published", "updatedAt"]
+    },
+    "ConceptDoc": {
+      "title": "ConceptDoc",
+      "description": "Admin-managed concept lesson entry with explanations, formulas, diagrams, and examples.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "order": { "type": "number" },
+        "title": { "type": "string", "maxLength": 160 },
+        "simpleExplanation": { "type": "string", "maxLength": 2000 },
+        "detailedExplanation": { "type": "string", "maxLength": 4000 },
+        "definitions": { "type": "array" },
+        "formulas": { "type": "array" },
+        "applications": { "type": "array" },
+        "examples": { "type": "array" },
+        "keyPoints": { "type": "array" },
+        "diagramKey": { "type": "string", "maxLength": 64 },
+        "diagramCaption": { "type": "string", "maxLength": 300 },
+        "diagramImageUrl": { "type": "string", "maxLength": 600 },
+        "difficulty": { "type": "string", "enum": ["Easy", "Medium", "Hard"] },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "chapterId",
+        "subjectId",
+        "order",
+        "title",
+        "simpleExplanation",
+        "detailedExplanation",
+        "difficulty",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "QuestionDoc": {
+      "title": "QuestionDoc",
+      "description": "Admin-managed Rapid Fire MCQ item linked to a concept.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "conceptId": { "type": "string", "maxLength": 128 },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "prompt": { "type": "string", "maxLength": 600 },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 800 },
+        "difficulty": { "type": "string", "enum": ["Easy", "Medium", "Hard"] },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "conceptId",
+        "chapterId",
+        "subjectId",
+        "prompt",
+        "options",
+        "correctIndex",
+        "explanation",
+        "difficulty",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "RewardConfig": {
+      "title": "RewardConfig",
+      "description": "Configurable XP and coin rewards managed by admin.",
+      "type": "object",
+      "properties": {
+        "conceptXp": { "type": "number" },
+        "conceptCoins": { "type": "number" },
+        "quizPerCorrectXp": { "type": "number" },
+        "quizPerCorrectCoins": { "type": "number" },
+        "chapterXp": { "type": "number" },
+        "chapterCoins": { "type": "number" },
+        "dailyQuizXp": { "type": "number" },
+        "dailyQuizCoins": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "conceptXp",
+        "conceptCoins",
+        "quizPerCorrectXp",
+        "quizPerCorrectCoins",
+        "chapterXp",
+        "chapterCoins",
+        "dailyQuizXp",
+        "dailyQuizCoins",
+        "updatedAt"
+      ]
+    },
+    "WeeklyArchive": {
+      "title": "WeeklyArchive",
+      "description": "Historical weekly leaderboard snapshot (Monday 12:00 AM IST cycle).",
+      "type": "object",
+      "properties": {
+        "weekKey": { "type": "string", "maxLength": 16 },
+        "entries": { "type": "array" },
+        "closedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["weekKey", "entries", "closedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Role registry document granting CMS and moderation access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public student leaderboard profiles (zero PII)."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "Private student settings, email, and bookmarks."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Unique lowercase username reservation map."
+    },
+    "/progress/{userId}/records/{conceptId}": {
+      "schema": { "$ref": "#/entities/ConceptProgress" },
+      "description": "Per-concept completion and quiz accuracy records."
+    },
+    "/progress/{userId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/ChapterProgress" },
+      "description": "Per-chapter completion reward claim records."
+    },
+    "/dailyAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/DailyAttempt" },
+      "description": "Daily challenge attempt logs keyed by uid_YYYY-MM-DD."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/SubjectDoc" },
+      "description": "Admin-managed subjects."
+    },
+    "/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/ChapterDoc" },
+      "description": "Admin-managed chapters."
+    },
+    "/concepts/{conceptId}": {
+      "schema": { "$ref": "#/entities/ConceptDoc" },
+      "description": "Admin-managed concept lessons."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionDoc" },
+      "description": "Admin-managed Rapid Fire MCQ bank."
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/RewardConfig" },
+      "description": "Global reward configuration document (config/rewards)."
+    },
+    "/weeklyArchives/{weekKey}": {
+      "schema": { "$ref": "#/entities/WeeklyArchive" },
+      "description": "Archived weekly leaderboard results."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role allowlist."
+    }
+  }
+}
